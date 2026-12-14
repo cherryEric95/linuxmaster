@@ -1,0 +1,43 @@
+name: Daily Linux Mastery Push
+
+on:
+  schedule:
+    # 每天北京时间 08:30（UTC 00:30）自动推送当日一课
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "可选：手动指定要测试推送的课程天数（例如 1），留空则按 START_DATE 自动计算今日课程"
+        required: false
+        default: ""
+
+jobs:
+  push-daily-lesson:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run zero-dependency daily push script
+        env:
+          START_DATE: ${{ vars.START_DATE }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          OVERRIDE_DAY: ${{ inputs.day }}
+          # Telegram Bot 推送（推荐：免费不限条数、带直达按钮）
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # 个人微信推送（PushPlus / Server酱，可选）
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          # 邮箱 SMTP 推送（可选）
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          # 飞书 / 钉钉 / 企业微信 Webhook（任选其一或多个）
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+        run: python3 scripts/daily_push.py

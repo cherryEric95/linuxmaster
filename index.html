@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Linux 系统内核与底层原理每日深度精进平台——零大模型依赖，图文并茂、由浅入深、交互式图解与实战闭环，从 0 走向 Linux 专家。" />
+  <title>Linux 内核精进 · 每日一课</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M16 44L28 20h6L22 44h-6zm16 0l12-24h6L38 44h-6z' fill='%23ffffff'/%3E%3Ccircle cx='46' cy='42' r='5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Reading Progress Bar (visible in reader view) -->
+  <div id="reading-progress-track" class="reading-progress-track" aria-hidden="true">
+    <div id="reading-progress-bar" class="reading-progress-bar"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#today" class="brand" data-nav="today">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <rect width="32" height="32" rx="8" fill="currentColor" opacity="0.14"/>
+            <path d="M8 22L14 10h3.2L11.2 22H8zm8 0l6-12h3.2L19.2 22H16z" fill="currentColor"/>
+            <circle cx="24" cy="21" r="2.6" fill="var(--accent-warm)"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Linux 内核精进</strong>
+          <small>KERNEL MASTERY · DAILY</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn active" data-view="today">
+          <span class="nav-label">今日一课</span>
+        </button>
+        <button class="nav-btn" data-view="roadmap">
+          <span class="nav-label">60天路线图</span>
+        </button>
+        <button class="nav-btn" data-view="review">
+          <span class="nav-label">艾宾浩斯复习</span>
+          <span id="nav-review-badge" class="badge-pill hidden">0</span>
+        </button>
+        <button class="nav-btn" data-view="notes">
+          <span class="nav-label">我的笔记</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="header-streak" class="streak-chip" title="连续学习天数">
+          <span class="streak-dot"></span>
+          <span id="streak-count">0 天</span>
+        </div>
+        <button id="btn-settings" class="icon-btn" title="学习设置与每日推送配置" aria-label="学习设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="切换浅色/深色主题" aria-label="切换主题">
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Host -->
+  <main id="app-main" class="app-main" role="main"></main>
+
+  <!-- Settings & Daily Push Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">学习计划与每日推送配置</h2>
+        <button id="btn-close-settings" class="icon-btn" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body" id="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Curriculum Registry & Lessons (Classic scripts: 100% works on file://, local HTTP, and GitHub Pages!) -->
+  <script>
+    window.LinuxMastery = {
+      lessonsByDay: {},
+      lessons: [],
+      curriculum: null
+    };
+    window.__LM_REGISTER_LESSON__ = function (lesson) {
+      window.LinuxMastery.lessonsByDay[lesson.day] = lesson;
+      window.LinuxMastery.lessons.push(lesson);
+    };
+  </script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/lessons/day-01.js"></script>
+  <script src="data/lessons/day-02.js"></script>
+  <script src="data/lessons/day-03.js"></script>
+  <script src="data/lessons/day-04.js"></script>
+  <script src="data/lessons/day-05.js"></script>
+  <script src="data/lessons/day-06.js"></script>
+  <script src="data/lessons/day-07.js"></script>
+  <script src="data/lessons/day-08.js"></script>
+  <script src="data/lessons/day-09.js"></script>
+  <script src="data/lessons/day-10.js"></script>
+
+  <!-- Core Application Scripts -->
+  <script src="js/store.js"></script>
+  <script src="js/diagrams.js"></script>
+  <script src="js/simulators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
